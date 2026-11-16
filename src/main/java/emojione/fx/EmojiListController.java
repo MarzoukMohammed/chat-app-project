@@ -189,6 +189,9 @@ public class EmojiListController {
 			st.playFromStart();
 		});
 
+        stackPane.setOnMouseClicked( e -> {
+            System.out.println(emoji);
+        });
 		return stackPane;
 	}
 

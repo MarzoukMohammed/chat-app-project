@@ -17,4 +17,7 @@ module org.example.progparallelgui {
 
     opens chatApp to javafx.fxml;
     exports chatApp;
+
+    opens emojione.fx to javafx.fxml;
+    exports emojione.fx;
 }

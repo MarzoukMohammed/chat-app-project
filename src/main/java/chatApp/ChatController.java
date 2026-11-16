@@ -1,12 +1,17 @@
 package chatApp;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.util.prefs.Preferences;
 
 public class ChatController {
@@ -93,7 +98,18 @@ public class ChatController {
 
     @FXML
     private void onEmoji(){
-        System.out.println("emoji");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/emojione/fx/EmojiList.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("Emojis List");
+            stage.setScene(new Scene(root, 392, 300));
+            stage.initOwner(messageInput.getScene().getWindow());
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
