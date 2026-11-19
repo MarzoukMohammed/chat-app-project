@@ -19,6 +19,7 @@ import javafx.util.Duration;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 
 /**
@@ -37,6 +38,8 @@ public class EmojiListController {
 	private TextField txtSearch;
 	@FXML
 	private ComboBox<Image> boxTone;
+
+    private Consumer<String> callback ;
 
 	@FXML
 	void initialize() {
@@ -190,7 +193,12 @@ public class EmojiListController {
 		});
 
         stackPane.setOnMouseClicked( e -> {
-            System.out.println(emoji);
+//            System.out.println(emoji);
+//            System.out.println("short name : " + emoji.getShortname());
+
+            if(callback != null){
+                callback.accept(emoji.getShortname());
+            }
         });
 		return stackPane;
 	}
@@ -220,4 +228,8 @@ public class EmojiListController {
 			}
 		}
 	}
+
+    public void setCallback(Consumer<String> callback){
+        this.callback = callback;
+    }
 }
