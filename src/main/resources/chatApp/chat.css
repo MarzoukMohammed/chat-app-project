@@ -56,3 +56,78 @@
 .icon-button .icon {
     -fx-fill: #555555;
 }
+
+.audio-play-button {
+    -fx-background-color: #3a7bd5;
+    -fx-background-radius: 50;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.audio-play-button:hover {
+    -fx-background-color: #2f66b3;
+}
+
+.audio-icon {
+    -fx-fill: white;
+    -fx-scale-x: 0.8;
+    -fx-scale-y: 0.8;
+}
+
+.audio-progress .track {
+    -fx-background-color: #c4c4c4;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+}
+
+.audio-progress .bar {
+    -fx-background-color: #3a7bd5;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+    -fx-padding: 3;
+}
+
+.audio-duration {
+    -fx-text-fill: #555555;
+    -fx-font-size: 11px;
+}
+
+.message-sent .audio-play-button {
+    -fx-background-color: #3a7bd5;
+}
+
+.message-received .audio-play-button {
+    -fx-background-color: #6b6b6b;
+}
+
+.file-name {
+    -fx-font-weight: bold;
+}
+
+.file-size {
+    -fx-text-fill: #555555;
+    -fx-font-size: 11px;
+}
+
+.file-save-button {
+    -fx-background-color: #3a7bd5;
+    -fx-text-fill: white;
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+}
+
+.file-save-button:hover {
+    -fx-background-color: #2f66b3;
+}
+
+.message-image {
+    -fx-cursor: hand;
+}
+.icon-button.in-call {
+    -fx-background-color: #ffb3b3;
+    -fx-background-radius: 5;
+}

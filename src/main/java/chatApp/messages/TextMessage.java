@@ -8,18 +8,16 @@ import javafx.scene.text.TextFlow;
 
 import java.security.Timestamp;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 public class TextMessage extends AbstractMessage {
 
     private String content;
     private static final EmojiOneConverter EMOJI_CONVERTER = EmojiOneConverter.getInstance();
 
-    public TextMessage(Instant _sent_at, String _sender, String _content){
-        super(_sent_at, _sender);
-        content = _content;
-    }
-    public TextMessage(Instant _sent_at, Client client, String _content){
-        super(_sent_at, client);
+    public TextMessage(Instant _sentAt, Client client, String _content){
+        super(_sentAt, client);
         content = _content;
     }
 
@@ -32,21 +30,29 @@ public class TextMessage extends AbstractMessage {
     }
 
     @Override
-    public VBox getMessage() {
+    public VBox getMessage(Client viewer) {
 
-        Label senderLabel = new Label(sender);
+        Label senderLabel = new Label(client.getUsername());
         senderLabel.getStyleClass().add("sender");
 
         TextFlow textFlow = EMOJI_CONVERTER.getTextWithEmojis(content);
-        VBox message = new VBox(2, senderLabel, textFlow);
-        message.getStyleClass().addAll("message", "message-sent");
 
+        Label time = new Label(sentAt.atZone(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("hh:mm a")));
+        time.setStyle("-fx-font-size: 10px;");
+
+
+        VBox message = new VBox(2, senderLabel, textFlow, time);
+        message.getStyleClass().addAll(
+                "message",
+                (client.getId().equals(viewer.getId()))? "message-sent" : "message-received"
+        );
         return message;
     }
 
     @Override
     public String toString() {
 
-        return "TextMessage : at [" + sent_at + "] by [" + sender + "] have [" + content + "]";
+        return "TextMessage : at [" + sentAt + "] by [" + sender + "] have [" + content + "]";
     }
 }

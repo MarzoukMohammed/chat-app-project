@@ -11,15 +11,16 @@ public class ServerThread extends Thread{
 
     // TODO: change to client object
     private Socket  socket;
+    private Client client;
 
-    private static final Map<String, Client> clients = new ConcurrentHashMap<>();
+    private static final Map<String, ClientConnection> clients = new ConcurrentHashMap<>();
 
     public ServerThread(Socket _socket){
         socket = _socket;
     }
 
     public void broadCastMessage(AbstractMessage message){
-        for(Client client : clients.values()){
+        for(ClientConnection client : clients.values()){
             client.sendMessage(message);
         }
     }
@@ -30,9 +31,13 @@ public class ServerThread extends Thread{
                 socket.getInputStream())) {
             Object obj = in.readObject();
 
-            if (obj instanceof String clientUsername) {
-                Client client = new Client((String) clientUsername, socket);
-                clients.put(client.getId(), client);
+            if (obj instanceof String _clientUsername) {
+                client = new Client(_clientUsername);
+                ClientConnection clientConnection = new ClientConnection(
+                        client,
+                        socket
+                );
+                clients.put(clientConnection.getClient().getId(), clientConnection);
             }
 
             while (true) {
@@ -50,6 +55,9 @@ public class ServerThread extends Thread{
 
         } catch (IOException | ClassNotFoundException e) {
             System.out.println("Client disconnected.");
+            e.printStackTrace();
+        }finally {
+            clients.remove(client.getId());
         }
     }
 }

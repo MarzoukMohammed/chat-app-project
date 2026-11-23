@@ -67,7 +67,6 @@ public class EmojiOneConverter {
             stackPane.setStyle("");
         });
 
-        // TODO: click an emoji to print it in you text input
         return stackPane;
     }
 }

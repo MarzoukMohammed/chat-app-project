@@ -3,32 +3,35 @@ package chatApp.messages;
 import Server.Client;
 import javafx.scene.layout.VBox;
 
+import java.io.Serial;
 import java.io.Serializable;
-import java.security.Timestamp;
 import java.time.Instant;
 
 
 // TODO: make this contract, and mack its childs (don't forget about the call message - its different)
 public abstract class AbstractMessage implements Serializable {
 
-    protected Instant sent_at;
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    protected Instant sentAt;
     protected String sender;
     protected Client client;
 
-    public AbstractMessage(Instant _sent_at, String _sender){
-        sent_at = _sent_at;
-        sender = _sender;
-    }
     public AbstractMessage(Instant _sent_at, Client _client){
-        sent_at = _sent_at;
+        sentAt = _sent_at;
         client = _client;
     }
 
     public String getSender() {
-        return sender;
+        return client.getUsername();
     }
 
-    public abstract VBox getMessage();
+    public Client getClient() {
+        return client;
+    }
+
+    public abstract VBox getMessage(Client viewer);
 
     @Override
     public abstract String toString();

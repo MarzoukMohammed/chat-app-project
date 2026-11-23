@@ -11,6 +11,7 @@ module org.example.progparallelgui {
     requires eu.hansolo.tilesfx;
     requires com.almasb.fxgl.all;
     requires java.prefs;
+    requires java.desktop;
 
     opens org.example.progparallelgui to javafx.fxml;
     exports org.example.progparallelgui;
