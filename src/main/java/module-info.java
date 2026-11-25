@@ -12,6 +12,7 @@ module org.example.progparallelgui {
     requires com.almasb.fxgl.all;
     requires java.prefs;
     requires java.desktop;
+    requires webcam.capture;
 
     opens org.example.progparallelgui to javafx.fxml;
     exports org.example.progparallelgui;

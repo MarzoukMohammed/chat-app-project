@@ -44,7 +44,12 @@ public class ChatController {
     private TextField messageInput;
 
     @FXML private Button callButton;
-    private VoiceCall call;
+    @FXML private Button videoButton;
+    // set while we are in a call
+    private volatile VoiceCall call;
+    private volatile CallWindow callWindow;
+    private volatile VideoCapture video;
+
 
     private Client thisClient;
     private AudioRecorder recorder;
@@ -113,7 +118,7 @@ public class ChatController {
                 out.writeObject(localName);
                 out.flush();
 
-                MessageListenerThread messageListener = new MessageListenerThread(socket, messageContainer, thisClient);
+                MessageListenerThread messageListener = new MessageListenerThread(socket, messageContainer, thisClient, this::handleCallMessage);
                 messageListener.start();
 
             } catch (IOException e) {
@@ -140,14 +145,23 @@ public class ChatController {
             return;
         }
         AbstractMessage message = new TextMessage(Instant.now(), thisClient, text);
-        try {
-            out.writeObject(message);
-            out.flush();
+        sendToServer(message);
+        messageInput.clear();
+    }
 
-            messageInput.clear();
-
-        } catch (IOException e) {
-            e.printStackTrace();
+    /** Every write to the server goes through here, so two threads never write at the same time. */
+    private void sendToServer(AbstractMessage message) {
+        if (out == null) {
+            return;
+        }
+        synchronized (out) {
+            try {
+                out.writeObject(message);
+                out.flush();
+                out.reset();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -290,74 +304,238 @@ public class ChatController {
         }
     }
 
-//    @FXML
-//    private void onCall() {
-//        if (call == null) {
-//            joinCall();
-//            sendToServer(new CallMessage(Instant.now(), thisClient, CallMessage.Type.JOIN));
-//        } else {
-//            leaveCall();
-//            sendToServer(new CallMessage(Instant.now(), thisClient, CallMessage.Type.LEAVE));
-//        }
-//    }
-//
-//    private void joinCall() {
-//        try {
-//            call = new VoiceCall(chunk ->
-//                    sendToServer(new VoiceChunkMessage(Instant.now(), thisClient, chunk)));
-//            call.start();
-//            callButton.getStyleClass().add("in-call");
-//            addNote("You joined the call");
-//        } catch (LineUnavailableException e) {
-//            call = null;
-//            e.printStackTrace();
-//        }
-//    }
-//
-//    private void leaveCall() {
-//        if (call != null) {
-//            call.stop();
-//            call = null;
-//        }
-//        callButton.getStyleClass().remove("in-call");
-//        addNote("You left the call");
-//    }
-//
-//    private void addNote(String text) {
-//        Label note = new Label(text);
-//        note.setStyle("-fx-text-fill: #777777; -fx-font-style: italic;");
-//        messageContainer.getChildren().add(note);
-//    }
-//
-//    private boolean handleCallMessage(AbstractMessage message) {
-//        if (!(message instanceof VoiceChunkMessage) && !(message instanceof CallMessage)) {
-//            return false;
-//        }
-//
-//        String senderId = message.getClient().getId();
-//        if (senderId.equals(thisClient.getId())) {
-//            return true;
-//        }
-//
-//        VoiceCall current = call;
-//
-//        if (message instanceof VoiceChunkMessage chunk) {
-//            if (current != null) {
-//                current.play(senderId, chunk.getData());
-//            }
-//        } else if (message instanceof CallMessage callMessage) {
-//            String name = message.getClient().getUsername();
-//            if (callMessage.getType() == CallMessage.Type.JOIN) {
-//                Platform.runLater(() -> addNote(name + " joined the call"));
-//            } else {
-//                if (current != null) {
-//                    current.removeSpeaker(senderId);
-//                }
-//                Platform.runLater(() -> addNote(name + " left the call"));
-//            }
-//        }
-//        return true;
-//    }
+    @FXML
+    private void onCall() {
+        if (callWindow == null) {
+            joinCall(false);
+        } else {
+            callWindow.show();
+        }
+    }
+
+    @FXML
+    private void onVideoCall() {
+        if (callWindow == null) {
+            joinCall(true);
+        } else {
+            callWindow.show();
+            if (video == null) {
+                startCamera();
+            }
+        }
+    }
+
+    private void joinCall(boolean withVideo) {
+        if (out == null || thisClient == null) {
+            new Alert(Alert.AlertType.WARNING, "Not connected to the server yet.").show();
+            return;
+        }
+
+        VoiceCall newCall = new VoiceCall(chunk ->
+                sendToServer(new VoiceChunkMessage(Instant.now(), thisClient, chunk)));
+        newCall.start();
+
+        CallWindow window = new CallWindow(thisClient.getId(), thisClient.getUsername(), new CallWindow.Listener() {
+            @Override
+            public void onMicClicked() {
+                VoiceCall current = call;
+                CallWindow window = callWindow;
+                if (current != null && window != null) {
+                    boolean muted = !current.isMuted();
+                    current.setMuted(muted);
+                    window.setMuted(muted);
+                }
+            }
+
+            @Override
+            public void onCameraClicked() {
+                if (video == null) {
+                    startCamera();
+                } else {
+                    stopCamera(true);
+                }
+            }
+
+            @Override
+            public void onLeaveClicked() {
+                leaveCall();
+            }
+        });
+
+        // both must be set before JOIN is sent, the server answers it with the list of people already in the call
+        call = newCall;
+        callWindow = window;
+        window.show();
+        if (!callButton.getStyleClass().contains("in-call")) {
+            callButton.getStyleClass().add("in-call");
+        }
+
+        sendToServer(new CallMessage(Instant.now(), thisClient, CallMessage.Type.JOIN));
+        addNote("You joined the call");
+        if (!newCall.hasMicrophone()) {
+            addNote("No microphone found, you can listen but not talk.");
+            window.setMuted(true);
+        }
+        if (withVideo) {
+            startCamera();
+        }
+    }
+
+    private void leaveCall() {
+        stopCamera(false);
+
+        VoiceCall currentCall = call;
+        call = null;
+        if (currentCall != null) {
+            currentCall.stop();
+        }
+
+        CallWindow window = callWindow;
+        callWindow = null;
+        if (window != null) {
+            window.close();
+        }
+
+        callButton.getStyleClass().remove("in-call");
+        sendToServer(new CallMessage(Instant.now(), thisClient, CallMessage.Type.LEAVE));
+        addNote("You left the call");
+    }
+
+    /** Opening a camera can take a few seconds, so it happens on its own thread. */
+    private void startCamera() {
+        VideoCapture capture = new VideoCapture(jpeg -> {
+            sendToServer(new VideoFrameMessage(Instant.now(), thisClient, jpeg));
+            CallWindow window = callWindow;
+            if (window != null) {
+                window.showFrame(thisClient.getId(), jpeg); // our own tile
+            }
+        });
+        video = capture;
+
+        new Thread(() -> {
+            try {
+                capture.start();
+                if (video != capture || callWindow == null) {
+                    // the user left the call, or turned the camera off again, while it was starting
+                    capture.stop();
+                    return;
+                }
+                sendToServer(new CallMessage(Instant.now(), thisClient, CallMessage.Type.CAMERA_ON));
+                Platform.runLater(() -> {
+                    CallWindow window = callWindow;
+                    if (window != null) {
+                        window.setCameraOn(true);
+                    }
+                });
+            } catch (IOException e) {
+                Platform.runLater(() -> {
+                    if (video == capture) {
+                        video = null;
+                    }
+                    CallWindow window = callWindow;
+                    if (window != null) {
+                        window.setCameraOn(false);
+                    }
+                    new Alert(Alert.AlertType.WARNING, "Could not start the camera: " + e.getMessage()).show();
+                });
+            }
+        }, "camera-start").start();
+    }
+
+    private void stopCamera(boolean tellOthers) {
+        VideoCapture capture = video;
+        video = null;
+        CallWindow window = callWindow;
+        if (window != null) {
+            window.setCameraOn(false);
+        }
+        if (capture != null) {
+            new Thread(() -> {
+                capture.stop();
+                if (tellOthers) {
+                    sendToServer(new CallMessage(Instant.now(), thisClient, CallMessage.Type.CAMERA_OFF));
+                }
+            }, "camera-stop").start();
+        }
+    }
+
+    private void addNote(String text) {
+        Label note = new Label(text);
+        note.setStyle("-fx-text-fill: #777777; -fx-font-style: italic;");
+        messageContainer.getChildren().add(note);
+    }
+
+    /**
+     * Gets every incoming message before it is shown in the chat.
+     * Returns true for call messages, so they are not shown as chat messages.
+     * Runs on the thread that reads from the socket.
+     */
+    private boolean handleCallMessage(AbstractMessage message) {
+        if (!(message instanceof VoiceChunkMessage) && !(message instanceof VideoFrameMessage)
+                && !(message instanceof CallMessage)) {
+            return false;
+        }
+
+        Client sender = message.getClient();
+        if (thisClient == null || sender.getId().equals(thisClient.getId())) {
+            return true;
+        }
+        String id = sender.getId();
+
+        if (message instanceof VoiceChunkMessage chunk) {
+            VoiceCall current = call;
+            if (current != null) {
+                current.play(id, chunk.getData());
+            }
+        } else if (message instanceof VideoFrameMessage frame) {
+            CallWindow window = callWindow;
+            if (window != null) {
+                window.showFrame(id, frame.getData());
+            }
+        } else if (message instanceof CallMessage callMessage) {
+            String name = sender.getUsername();
+            Platform.runLater(() -> onCallEvent(callMessage.getType(), id, name));
+        }
+        return true;
+    }
+
+    /** Runs on the JavaFX thread. */
+    private void onCallEvent(CallMessage.Type type, String id, String name) {
+        CallWindow window = callWindow;
+        switch (type) {
+            case JOIN -> {
+                addNote(name + " joined the call");
+                if (window != null) {
+                    window.addParticipant(id, name);
+                }
+            }
+            case PRESENT -> {
+                if (window != null) {
+                    window.addParticipant(id, name);
+                }
+            }
+            case LEAVE -> {
+                addNote(name + " left the call");
+                VoiceCall current = call;
+                if (current != null) {
+                    current.removeSpeaker(id);
+                }
+                if (window != null) {
+                    window.removeParticipant(id);
+                }
+            }
+            case CAMERA_ON -> {
+                if (window != null) {
+                    window.setParticipantCamera(id, true);
+                }
+            }
+            case CAMERA_OFF -> {
+                if (window != null) {
+                    window.setParticipantCamera(id, false);
+                }
+            }
+        }
+    }
 
     private void addTextToInput(String text){
         messageInput.appendText(" " + text + " ");

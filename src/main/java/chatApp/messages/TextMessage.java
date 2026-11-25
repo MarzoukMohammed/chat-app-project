@@ -53,6 +53,6 @@ public class TextMessage extends AbstractMessage {
     @Override
     public String toString() {
 
-        return "TextMessage : at [" + sentAt + "] by [" + sender + "] have [" + content + "]";
+        return "TextMessage : at [" + sentAt + "] by [" + client.getUsername() + "] have [" + content + "]";
     }
 }

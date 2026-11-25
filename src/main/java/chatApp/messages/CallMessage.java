@@ -11,7 +11,12 @@ public class CallMessage extends AbstractMessage {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    public enum Type { JOIN, LEAVE }
+    /**
+     * JOIN / LEAVE: a user entered or left the call.
+     * PRESENT: sent by the server only, to someone who just joined, once per user already in the call.
+     * CAMERA_ON / CAMERA_OFF: a user in the call started or stopped sending video.
+     */
+    public enum Type { JOIN, LEAVE, PRESENT, CAMERA_ON, CAMERA_OFF }
 
     private final Type type;
 
