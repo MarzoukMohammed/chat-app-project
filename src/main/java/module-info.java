@@ -11,10 +11,16 @@ module org.example.progparallelgui {
     requires eu.hansolo.tilesfx;
     requires com.almasb.fxgl.all;
     requires java.prefs;
+    requires java.desktop;
+    requires webcam.capture;
+    requires java.net.http;
 
     opens org.example.progparallelgui to javafx.fxml;
     exports org.example.progparallelgui;
 
     opens chatApp to javafx.fxml;
     exports chatApp;
+
+    opens emojione.fx to javafx.fxml;
+    exports emojione.fx;
 }

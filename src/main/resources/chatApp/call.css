@@ -1,0 +1,79 @@
+.call-root {
+    -fx-background-color: #202124;
+}
+
+.call-scroll,
+.call-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.call-grid {
+    -fx-padding: 16;
+}
+
+.call-tile {
+    -fx-background-color: #3c4043;
+    -fx-background-radius: 12;
+}
+
+.call-avatar {
+    -fx-background-color: #5f6368;
+    -fx-background-radius: 40;
+    -fx-min-width: 80;
+    -fx-min-height: 80;
+    -fx-max-width: 80;
+    -fx-max-height: 80;
+    -fx-alignment: center;
+    -fx-text-fill: white;
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+}
+
+.call-name {
+    -fx-text-fill: white;
+    -fx-background-color: rgba(0, 0, 0, 0.55);
+    -fx-background-radius: 6;
+    -fx-padding: 2 8 2 8;
+}
+
+.call-controls {
+    -fx-background-color: #2b2c2f;
+    -fx-padding: 12;
+}
+
+.call-button {
+    -fx-background-color: #3c4043;
+    -fx-background-radius: 50;
+    -fx-min-width: 48;
+    -fx-min-height: 48;
+    -fx-max-width: 48;
+    -fx-max-height: 48;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.call-button:hover {
+    -fx-background-color: #4a4d51;
+}
+
+.call-button.muted,
+.call-button.hangup {
+    -fx-background-color: #ea4335;
+}
+
+.call-button.muted:hover,
+.call-button.hangup:hover {
+    -fx-background-color: #c5362a;
+}
+
+.call-button.active {
+    -fx-background-color: #1a73e8;
+}
+
+.call-button.active:hover {
+    -fx-background-color: #1560c4;
+}
+
+.call-icon {
+    -fx-fill: white;
+}

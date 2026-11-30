@@ -1,51 +1,36 @@
 package Server;
 
+import chatApp.messages.AbstractMessage;
+
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.io.Serial;
+import java.io.Serializable;
 import java.net.Socket;
+import java.util.UUID;
 
-public class Client {
-    private int id;
+public class Client  implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private String id;
     private String username;
-    private Socket socket;
-    private static int lastAssignedId = 0;
 
-    public Client(){
-        lastAssignedId++;
-        id = lastAssignedId;
-    }
 
-    public Client(String _username, Socket _socket){
-        lastAssignedId++;
-        id = lastAssignedId;
-        socket = _socket;
+
+    public Client(String _username){
+        id = UUID.randomUUID().toString();
         username = _username;
     }
 
 
-    /* to get builder pattern */
-    public Client username(String _username){
-        username = _username;
-        return this;
-    }
 
-    public Client socket(Socket _socket){
-        socket = _socket;
-        return this;
-    }
 
     /* getter and setters */
 
-    public int getId() {
+    public String getId() {
         return id;
-    }
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public Socket getSocket() {
-        return socket;
-    }
-    public void setSocket(Socket socket) {
-        this.socket = socket;
     }
 
     public String getUsername() {
