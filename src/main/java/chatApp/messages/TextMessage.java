@@ -6,6 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextFlow;
 
+import java.io.Serial;
 import java.security.Timestamp;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -13,6 +14,8 @@ import java.time.format.DateTimeFormatter;
 
 public class TextMessage extends AbstractMessage {
 
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String content;
     private static final EmojiOneConverter EMOJI_CONVERTER = EmojiOneConverter.getInstance();
 

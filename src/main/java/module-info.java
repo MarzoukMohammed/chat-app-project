@@ -13,6 +13,7 @@ module org.example.progparallelgui {
     requires java.prefs;
     requires java.desktop;
     requires webcam.capture;
+    requires java.net.http;
 
     opens org.example.progparallelgui to javafx.fxml;
     exports org.example.progparallelgui;

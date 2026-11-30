@@ -5,6 +5,7 @@ import chatApp.messages.CallMessage;
 import chatApp.messages.TextMessage;
 import chatApp.messages.VideoFrameMessage;
 import chatApp.messages.VoiceChunkMessage;
+import Client.AiAssistant;
 
 import java.io.*;
 import java.net.Socket;
@@ -111,6 +112,17 @@ public class ServerThread extends Thread{
         }
     }
 
+    /** "@ai question": ask the AI on its own thread, then show "X asked ai" + "ai said" as one chat message. */
+    private void askAi(TextMessage message) {
+        String question = message.getContent().substring(3).trim();
+        String asker = message.getClient().getUsername();
+        new Thread(() -> {
+            String answer = AiAssistant.ask(question);
+            message.setContent(asker + " asked ai : " + question + "\nai said: " + answer);
+            broadCastMessage(message);
+        }, "ai-request").start();
+    }
+
     @Override
     public void run() {
         try (ObjectInputStream in = new ObjectInputStream(
@@ -133,11 +145,12 @@ public class ServerThread extends Thread{
 
                     if (isCallTraffic(message)) {
                         handleCallTraffic(message);
+                    } else if (message instanceof TextMessage text && text.getContent().matches("(?is)@ai(\\s.*)?")) {
+                        askAi(text);
                     } else {
                         System.out.println( message.getSender() + ": " + message );
                         broadCastMessage(message);
-                    }
-                }
+                    }                }
             }
 
         } catch (IOException | ClassNotFoundException e) {
